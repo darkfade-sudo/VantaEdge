@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vanta Edge: scroll-driven 3D product site</title>
+<meta name="claude:search" content="A dark, scroll-driven product landing page for a pair of neon-lime sport glasses called Vanta Edge. The 3D glasses rotate, zoom and tilt as you scroll, with a parallax background word and a glow that grows toward the end. Resembles premium 3D product sites like those for gaming gear or eyewear.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;500&display=swap">
+<style>
+:root{--bg:#050806;--ink:#f1f6ee;--muted:#9cab9a;--lime:#b6ff4d;--line:#24301f;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Manrope,system-ui,sans-serif}
+#glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(60% 55% at 50% 60%,rgba(182,255,77,.55),rgba(182,255,77,0) 70%);opacity:.12}
+#ghost{position:fixed;left:50%;top:50%;z-index:0;pointer-events:none;font:800 clamp(7rem,30vw,26rem)/1 Unbounded,system-ui,sans-serif;color:transparent;-webkit-text-stroke:1px var(--line);transform:translate(-50%,-50%);white-space:nowrap}
+#gl{position:fixed;inset:0;z-index:1;width:100%;height:100%;display:block}
+nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:18px 22px}
+nav b{font:800 1.05rem Unbounded,system-ui,sans-serif;letter-spacing:.02em}
+.btn{display:inline-block;font:600 .95rem Unbounded,system-ui,sans-serif;background:var(--lime);color:#0a1204;border:0;border-radius:999px;padding:14px 26px;text-decoration:none;cursor:pointer}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+nav .btn{padding:10px 20px;font-size:.8rem}
+.sec{position:relative;z-index:3;min-height:115vh;display:flex;align-items:center;padding:90px 22px}
+.sec>div{max-width:440px}
+.sec.r{justify-content:flex-end}
+.sec.c{justify-content:center;text-align:center}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0 0 16px;letter-spacing:-.02em}
+h1{font-size:clamp(2.6rem,9vw,5.4rem)}
+h2{font-size:clamp(1.9rem,5.5vw,3.2rem)}
+p{margin:0 0 24px;color:var(--muted)}
+.hero{align-items:flex-end;padding-bottom:12vh}
+.hero>div{max-width:520px}
+@media (min-width:800px){.sec{padding:90px 8vw}}
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<div id="ghost" aria-hidden="true">VANTA</div>
+<canvas id="gl" aria-label="3D model of the Vanta Edge glasses"></canvas>
+<nav><b>VANTA</b><a class="btn" href="#reserve">Reserve</a></nav>
+
+<section class="sec hero"><div>
+  <h1>Vanta Edge</h1>
+  <p>Wraparound sport glasses that stay put at full speed. Scroll to turn them around.</p>
+  <a class="btn" href="#reserve">Reserve yours</a>
+</div></section>
+
+<section class="sec"><div>
+  <h2>Built to move</h2>
+  <p>A 24-gram frame wraps your head without pinching. The temples flex, so the fit holds on a downhill or a long run.</p>
+</div></section>
+
+<section class="sec r"><div>
+  <h2>Every color, clearer</h2>
+  <p>Wide lenses cut glare and keep contrast high, from low sun to flat light under cloud.</p>
+</div></section>
+
+<section class="sec"><div>
+  <h2>Seen before you arrive</h2>
+  <p>A lime edge line catches headlights and daylight, so drivers and riders spot you sooner.</p>
+</div></section>
+
+<section class="sec c" id="reserve"><div>
+  <h2>Ready when you are</h2>
+  <p>Reserve a pair now. We will email you when your size ships.</p>
+  <a class="btn" href="#reserve">Reserve yours</a>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var cv=document.getElementById('gl'),glow=document.getElementById('glow'),ghost=document.getElementById('ghost');
+var renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){cv.style.display='none';return}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,100);cam.position.z=10;
+scene.add(new THREE.AmbientLight(0xffffff,.35));
+var key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(3,5,6);scene.add(key);
+var rim=new THREE.PointLight(0xb6ff4d,2.2,30);rim.position.set(-5,2,-3);scene.add(rim);
+var fill=new THREE.PointLight(0xffffff,.8,30);fill.position.set(4,-3,5);scene.add(fill);
+
+function rr(s,w,h,r,rev){var x=-w/2,y=-h/2;
+ s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);
+ s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);
+ s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+function ring(w,h,r,inset,depth,bev){var s=rr(new THREE.Shape(),w,h,r);
+ s.holes.push(rr(new THREE.Path(),w-inset*2,h-inset*2,Math.max(r-inset,.1)));
+ return new THREE.ExtrudeGeometry(s,{depth:depth,bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:3,curveSegments:14})}
+var black=new THREE.MeshStandardMaterial({color:0x0b0e0b,roughness:.35,metalness:.55});
+var lime=new THREE.MeshStandardMaterial({color:0xb6ff4d,emissive:0xb6ff4d,emissiveIntensity:1.6,roughness:.4});
+var lensM=new THREE.MeshStandardMaterial({color:0x10240f,roughness:.08,metalness:.9,transparent:true,opacity:.72,side:THREE.DoubleSide});
+
+var glasses=new THREE.Group();
+[-1,1].forEach(function(sd){
+ var g=new THREE.Group();
+ var frame=new THREE.Mesh(ring(2.4,1.45,.5,.16,.22,.03),black);g.add(frame);
+ var trim=new THREE.Mesh(ring(2.4,1.45,.5,.22,.02,.02),lime);trim.position.z=.27;g.add(trim);
+ var ls=rr(new THREE.Shape(),2.1,1.15,.4);
+ var lens=new THREE.Mesh(new THREE.ShapeGeometry(ls,14),lensM);lens.position.z=.1;g.add(lens);
+ g.position.set(sd*1.32,0,sd*0+0);g.rotation.y=-sd*.2;glasses.add(g);
+ var t=new THREE.Mesh(new THREE.BoxGeometry(.16,.3,3.4),black);t.position.set(sd*2.55,.25,-1.55);t.rotation.y=sd*.06;glasses.add(t);
+ for(var i=0;i<3;i++){var sl=new THREE.Mesh(new THREE.BoxGeometry(.04,.07,.7),lime);sl.position.set(sd*2.64,.27-i*.0,-.8-i*.9);sl.position.y=.33-i*.0;sl.position.x=sd*2.64;sl.position.y=.25+(i%2?.06:-.06);glasses.add(sl)}
+});
+var br=new THREE.Mesh(new THREE.BoxGeometry(.7,.16,.22),black);br.position.set(0,.3,.02);glasses.add(br);
+glasses.position.z=.6;
+var pivot=new THREE.Group();pivot.add(glasses);scene.add(pivot);
+
+var mobile=false,base=1;
+function size(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+ var vw=2*10*Math.tan(cam.fov*Math.PI/360)*cam.aspect;base=Math.min(1,.9*vw/5.6);mobile=w<800}
+addEventListener('resize',size);size();
+
+var KF=[
+ {ry:-.55,rx:.12,s:1,px:0,py:.5,g:.12},
+ {ry:-1.5,rx:.05,s:1.05,px:1,py:.2,g:.3},
+ {ry:.25,rx:0,s:1.9,px:-.8,py:0,g:.45},
+ {ry:.9,rx:.55,s:1.1,px:1,py:-.1,g:.6},
+ {ry:0,rx:.08,s:1.15,px:0,py:.9,g:.95}
+];
+function sm(t){return t*t*(3-2*t)}
+function lerp(a,b,t){return a+(b-a)*t}
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,cur=0,t0=performance.now();
+function frame(now){
+ requestAnimationFrame(frame);
+ var max=document.documentElement.scrollHeight-innerHeight,target=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
+ cur=reduce?target:cur+(target-cur)*.08;
+ var f=cur*(KF.length-1),i=Math.min(KF.length-2,Math.floor(f)),a=KF[i],b=KF[i+1],u=sm(f-i);
+ var px=lerp(a.px,b.px,u)*(mobile?0:1.3),py=lerp(a.py,b.py,u)*(mobile?.6:1);
+ var s=lerp(a.s,b.s,u)*base*(mobile?(i===2||f>2&&f<3?.8:1):1);
+ var idle=reduce?0:Math.sin((now-t0)/1400)*.04;
+ pivot.rotation.y=lerp(a.ry,b.ry,u)+idle;pivot.rotation.x=lerp(a.rx,b.rx,u);
+ pivot.position.set(px,py,0);pivot.scale.setScalar(s);
+ glow.style.opacity=lerp(a.g,b.g,u);
+ ghost.style.transform='translate(-50%,calc(-50% + '+(-cur*180)+'px))';
+ renderer.render(scene,cam);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
